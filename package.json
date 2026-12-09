@@ -1,0 +1,9 @@
+{
+  "name": "devquest-150",
+  "version": "1.0.0",
+  "description": "DevQuest 150: Full-Stack Web Developer Adventure Game (150-Day Roadmap)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

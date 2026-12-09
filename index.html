@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevQuest 150 — Full-Stack Web Developer Adventure Game</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-theme="arcade">
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="hud" aria-label="Player status bar">
+    <div class="hud-left">
+      <button id="btn-home" class="brand-btn" type="button" title="Back to World Map">
+        <span class="brand-logo" aria-hidden="true">🚀</span>
+        <span class="brand-text">
+          <strong>DevQuest 150</strong>
+          <small id="hud-subtitle">Full-Stack Hero Journey</small>
+        </span>
+      </button>
+    </div>
+
+    <nav class="hud-nav" aria-label="Game views">
+      <button class="nav-pill active" data-view="map" type="button">🗺️ <span data-i18n="navMap">World Map</span></button>
+      <button class="nav-pill" data-view="sandbox" type="button">🧪 <span data-i18n="navLab">Free Play Lab</span></button>
+      <button class="nav-pill" data-view="hero" type="button">🛡️ <span data-i18n="navHero">Hero &amp; Shop</span></button>
+    </nav>
+
+    <div class="hud-stats">
+      <div class="stat-chip level-chip" title="Hero Level & XP">
+        <span id="hud-avatar">🧙‍♂️</span>
+        <div>
+          <div class="stat-top"><strong id="hud-level">Lv. 1</strong> <span id="hud-xp-text">0 / 200 XP</span></div>
+          <div class="xp-bar"><div id="hud-xp-fill" class="xp-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="stat-chip" title="Gold Coins">
+        <span>🪙</span>
+        <strong id="hud-coins">50</strong>
+      </div>
+
+      <div class="stat-chip" title="Days Completed">
+        <span>📅</span>
+        <strong id="hud-days">0/150</strong>
+      </div>
+
+      <button id="btn-lang" class="icon-toggle" type="button" title="Switch Hinglish / English">
+        🌐 <span id="lang-label">Hinglish</span>
+      </button>
+      <button id="btn-unlock-all" class="icon-toggle" type="button" title="Toggle Free Explore Mode (Unlock all 150 days)">
+        🔓 <span id="unlock-label">Explore: OFF</span>
+      </button>
+      <button id="btn-sound" class="icon-toggle" type="button" title="Toggle Sound Effects">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <main id="app-main">
+    <!-- VIEW 1: WORLD MAP -->
+    <section id="view-map" class="view active" aria-labelledby="map-heading">
+      <div class="hero-banner">
+        <div class="hero-banner-copy">
+          <div class="eyebrow" id="banner-eyebrow">150-DAY FULL-STACK ADVENTURE</div>
+          <h1 id="map-heading">Play. Code. Become a Full-Stack Hero!</h1>
+          <p id="banner-desc">
+            HTML se lekar React, Node.js, Databases, Docker, SaaS aur Freelancing tak — har roz ek chhota game mission jeeto aur Full-Stack Developer bano!
+          </p>
+          <div class="banner-actions">
+            <button id="btn-continue-quest" class="btn-primary btn-lg" type="button">
+              ▶️ Continue Day <span id="next-day-num">1</span>
+            </button>
+            <button id="btn-open-lab" class="btn-secondary btn-lg" type="button">
+              🧪 Open Free Play Lab
+            </button>
+          </div>
+        </div>
+        <div class="hero-progress-card">
+          <div class="progress-ring-wrap">
+            <svg viewBox="0 0 120 120" class="progress-ring" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" class="ring-bg"></circle>
+              <circle cx="60" cy="60" r="52" class="ring-fg" id="overall-ring"></circle>
+            </svg>
+            <div class="ring-label">
+              <strong id="overall-pct">0%</strong>
+              <span data-i18n="complete">Complete</span>
+            </div>
+          </div>
+          <div class="progress-meta">
+            <div><span data-i18n="rankLabel">Rank:</span> <strong id="hero-rank">Code Explorer</strong></div>
+            <div><span data-i18n="streakLabel">Streak:</span> <strong id="hero-streak">0 🔥</strong></div>
+            <div><span data-i18n="potionsLabel">Hint Potions:</span> <strong id="hero-potions">3 🧪</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-toolbar">
+        <div class="search-wrap">
+          <input id="quest-search" type="search" placeholder="Search any day or topic (e.g. React, JWT, Docker, Pricing, Day 149)..." aria-label="Search lessons">
+        </div>
+        <div class="filter-pills" id="world-filter-pills">
+          <button class="filter-pill active" data-world="all" type="button">All 8 Worlds</button>
+        </div>
+      </div>
+
+      <div id="worlds-container" class="worlds-container"></div>
+    </section>
+
+    <!-- VIEW 2: QUEST ARENA -->
+    <section id="view-quest" class="view" aria-labelledby="quest-title">
+      <div class="quest-topbar">
+        <button id="btn-back-map" class="btn-ghost" type="button">← Back to Map</button>
+        <div class="quest-breadcrumb">
+          <span id="quest-world-badge" class="badge">World 1</span>
+          <span id="quest-day-badge" class="badge badge-accent">Day 1 / 150</span>
+          <span id="quest-mode-badge" class="badge badge-type">Live Web</span>
+        </div>
+        <div class="quest-vitals">
+          <div class="hearts" id="quest-hearts" title="Your Hearts">❤️❤️❤️</div>
+          <button id="btn-use-hint" class="btn-hint" type="button">💡 Hint (<span id="hint-count">3</span>)</button>
+        </div>
+      </div>
+
+      <div class="quest-grid">
+        <!-- LEFT PANEL: LESSON & STORY -->
+        <aside class="quest-story-panel">
+          <div class="quest-header">
+            <span id="quest-emoji" class="quest-emoji">🧱</span>
+            <div>
+              <h2 id="quest-title">Day 1: HTML5 Foundations</h2>
+              <div class="quest-rewards">
+                <span>✨ +<strong id="quest-xp">100</strong> XP</span>
+                <span>🪙 +<strong id="quest-coins">25</strong> Coins</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-card">
+            <div class="card-label" id="label-story">📖 Story &amp; Real-Life Example</div>
+            <p id="quest-story"></p>
+          </div>
+
+          <div class="lesson-cards">
+            <div class="mini-card">
+              <strong id="label-learn">🎯 Aaj Kya Seekhenge</strong>
+              <p id="quest-learn"></p>
+            </div>
+            <div class="mini-card">
+              <strong id="label-why">💡 Kyu Important Hai</strong>
+              <p id="quest-why"></p>
+            </div>
+            <div class="mini-card warn-card">
+              <strong id="label-mistake">⚠️ Common Mistake</strong>
+              <p id="quest-mistake"></p>
+            </div>
+          </div>
+
+          <div id="hint-box" class="hint-box hidden" role="status">
+            <strong>🧙‍♂️ Mentor Hint:</strong>
+            <p id="quest-hint-text"></p>
+          </div>
+        </aside>
+
+        <!-- RIGHT PANEL: INTERACTIVE GAME ARENA -->
+        <section class="quest-arena-panel" aria-label="Interactive challenge">
+          <div class="monster-bar" id="monster-bar">
+            <div class="monster-info">
+              <span id="monster-sprite" class="monster-sprite">👾</span>
+              <div>
+                <strong id="monster-name">Syntax Slime</strong>
+                <small id="challenge-prompt">Complete the mission to defeat the bug!</small>
+              </div>
+            </div>
+            <div class="monster-hp-wrap">
+              <div class="monster-hp-bar"><div id="monster-hp-fill" class="monster-hp-fill"></div></div>
+              <small id="monster-hp-label">100% HP</small>
+            </div>
+          </div>
+
+          <!-- DYNAMIC CHALLENGE CONTAINER -->
+          <div id="arena-body" class="arena-body"></div>
+
+          <div class="arena-footer">
+            <button id="btn-reset-challenge" class="btn-ghost" type="button">↺ Reset</button>
+            <div class="arena-actions">
+              <button id="btn-run-code" class="btn-secondary hidden" type="button">▶ Run / Preview</button>
+              <button id="btn-submit-quest" class="btn-primary" type="button">⚔️ Check &amp; Battle!</button>
+            </div>
+          </div>
+
+          <div id="battle-feedback" class="battle-feedback hidden" role="status"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 3: FREE PLAY LAB -->
+    <section id="view-sandbox" class="view" aria-labelledby="lab-heading">
+      <div class="lab-header">
+        <div>
+          <h2 id="lab-heading">🧪 Free Play Lab — Build Anything!</h2>
+          <p id="lab-subtitle">Experiment with HTML, CSS &amp; JavaScript live. Try starter templates or invent your own mini-app!</p>
+        </div>
+        <div class="lab-templates">
+          <button class="btn-secondary lab-tpl" data-tpl="card" type="button">🪪 Hero Card</button>
+          <button class="btn-secondary lab-tpl" data-tpl="counter" type="button">🔢 Clicker Game</button>
+          <button class="btn-secondary lab-tpl" data-tpl="todo" type="button">✅ Mini Todo</button>
+          <button id="btn-lab-run" class="btn-primary" type="button">▶ Run Live</button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="lab-editors">
+          <div class="editor-tabs">
+            <button class="editor-tab active" data-lang="html" type="button">HTML</button>
+            <button class="editor-tab" data-lang="css" type="button">CSS</button>
+            <button class="editor-tab" data-lang="js" type="button">JavaScript</button>
+          </div>
+          <textarea id="lab-code-html" class="code-editor active" spellcheck="false" aria-label="HTML editor"></textarea>
+          <textarea id="lab-code-css" class="code-editor" spellcheck="false" aria-label="CSS editor"></textarea>
+          <textarea id="lab-code-js" class="code-editor" spellcheck="false" aria-label="JavaScript editor"></textarea>
+        </div>
+        <div class="lab-preview-wrap">
+          <div class="preview-bar">🌐 Live Browser Output</div>
+          <iframe id="lab-preview" class="live-iframe" sandbox="allow-scripts" title="Free Play Live Preview"></iframe>
+          <div id="lab-console" class="console-box">Console ready...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: HERO, BADGES & SHOP -->
+    <section id="view-hero" class="view" aria-labelledby="hero-heading">
+      <div class="hero-grid">
+        <div class="panel-card">
+          <h2 id="hero-heading">🦸 Choose Your Hero Class</h2>
+          <div id="avatar-picker" class="avatar-picker"></div>
+
+          <h3 class="mt-lg">🏆 World Mastery Badges</h3>
+          <div id="badges-grid" class="badges-grid"></div>
+
+          <div class="cert-card mt-lg">
+            <div>
+              <h3>🎓 Full-Stack Hero Certificate</h3>
+              <p id="cert-status-text">Complete missions across all 8 worlds (or finish Day 150) to unlock your Graduation Certificate!</p>
+            </div>
+            <button id="btn-view-cert" class="btn-primary" type="button">🏅 View Certificate</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>🛒 Skill Shop</h2>
+          <p class="muted">Spend your earned Gold Coins on themes and helpful power-ups!</p>
+          <div id="shop-grid" class="shop-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VICTORY MODAL -->
+  <div id="victory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card">
+      <div class="victory-burst">🎉</div>
+      <h2 id="victory-title">Mission Complete!</h2>
+      <p id="victory-msg">You defeated the bug and leveled up your Full-Stack skills!</p>
+      <div class="victory-rewards">
+        <div class="reward-pill">✨ +<span id="win-xp">100</span> XP</div>
+        <div class="reward-pill">🪙 +<span id="win-coins">25</span> Coins</div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-modal-map" class="btn-secondary" type="button">🗺️ World Map</button>
+        <button id="btn-modal-next" class="btn-primary" type="button">Next Day 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CERTIFICATE MODAL -->
+  <div id="cert-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cert-title">
+    <div class="modal-card cert-modal-card">
+      <div class="cert-frame">
+        <div class="cert-seal">🏆</div>
+        <p class="cert-kicker">DEVQUEST 150 ACADEMY</p>
+        <h2 id="cert-title">Full-Stack Web Developer</h2>
+        <p>This certifies that</p>
+        <input id="cert-name-input" class="cert-name-input" type="text" value="Full-Stack Hero" aria-label="Your name on certificate">
+        <p id="cert-summary">Has completed <strong id="cert-days-done">0</strong> / 150 Missions across HTML, CSS, JavaScript, React, Next.js, Node.js, PostgreSQL, Docker, SaaS &amp; Freelancing.</p>
+        <div class="cert-footer">
+          <span>Level <strong id="cert-level">1</strong></span>
+          <span>Rank: <strong id="cert-rank">Code Explorer</strong></span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-close-cert" class="btn-secondary" type="button">Close</button>
+        <button id="btn-print-cert" class="btn-primary" type="button">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
