@@ -1,15 +1,54 @@
-# DevQuest 150 — Full-Stack Web Developer Adventure Game
+# DevQuest 150: Full-Stack Web Developer Adventure Game
 
-An interactive 150-day RPG coding adventure built from a complete Full-Stack Web Development roadmap — designed so kids and beginners can become full-stack developers by playing!
+Ek interactive 150-din ka RPG-style coding roadmap. Beginners khel kar HTML, CSS, JavaScript, React, Node, databases, security, deploy aur freelancing seekh sakte hain.
+
+> Ye ek seekhne ka practice tool hai. Isse job, income ya success ki guarantee nahi milti.
 
 ## Features
-- **8 Worlds & 150 Playable Days**: HTML/CSS/JS, Git/DevTools, React/Next.js, Node/Express/Postgres/Prisma/Redis, Security/Docker/CI-CD, SaaS & Freelancing, DSA, and Day 149 Final Exam + Day 150 Graduation.
-- **5 Interactive Game Modes**: Live Web Forge (`<iframe>` preview), Code Block Builder, Bug Hunter Battle, JS Unit Test Runner, and Architect Duel.
-- **Bilingual Hinglish & English Toggle** + **Explore Mode** (unlock all 150 days anytime).
-- **RPG Progression**: XP, Levels, Gold Coins, Hint Potions, Unlockable Themes, Web Audio SFX, Free Play Lab, and Printable Graduation Certificate.
 
-## Run Locally
+- **8 worlds, 150 din:** HTML/CSS/JS, Git/DevTools, React/Next.js, Node/Express/databases, security/Docker/CI-CD, SaaS aur freelancing, DSA, final exam
+- **5 game modes:** Live Web Forge (iframe preview), Code Block Builder, Bug Hunter, JS Unit Test Runner, Architect Duel
+- **Hinglish aur English** toggle, aur Explore Mode (saare din unlock)
+- **Progress:** XP, levels, coins, hint potions, themes, certificate
+- Progress browser ke `localStorage` mein save hoti hai (koi account ya server nahi)
+
+## Chalao
+
+Node.js 20+ chahiye.
+
 ```bash
-node server.mjs
-# Open http://127.0.0.1:4150
+npm start
+# http://127.0.0.1:4150
 ```
+
+`PORT` aur `HOST` environment variables se badal sakte ho.
+
+## Tests
+
+```bash
+npm test
+```
+
+- `tests/data.test.mjs`: 150 din bina gap ke, har lesson mein English aur Hinglish text, test expressions syntax-valid
+- `tests/server.test.mjs`: sirf public files milti hain, `.git` aur `server.mjs` nahi
+
+## Folder structure
+
+```
+index.html, styles.css   UI
+server.mjs               chhota local static server
+src/app.js               game logic aur screens
+src/data/                worlds aur 150 lessons
+src/engine/              sandbox, storage, sound
+tests/                   node:test tests
+```
+
+## Security notes
+
+- Live Web Forge ke iframes `sandbox="allow-scripts"` ke saath chalte hain aur parent sirf apne preview iframes ke `postMessage` events accept karta hai.
+- JS Runner aur JS Bug Hunter user ka code ek isolated **Web Worker** mein chalate hain (2.5s timeout ke saath) — isse user code ko `localStorage`/DOM nahi milta aur infinite loop page ko freeze nahi karta. HTML Bug Hunter checks sirf `DOMParser` / string rules se inert markup verify karte hain.
+- `server.mjs` local use ke liye hai (sirf `index.html`, `styles.css`, aur `src/` serve karta hai). Production ke liye static hosting (`cf deploy ./dist`) use karo.
+
+## Naya lesson jodna
+
+`src/data/lessons-*.js` mein naya object jodo (`day`, `world`, `title`, `story`, `learn`, `why`, `mistake`, `gameType`, `challenge`) aur `npm test` chalao.

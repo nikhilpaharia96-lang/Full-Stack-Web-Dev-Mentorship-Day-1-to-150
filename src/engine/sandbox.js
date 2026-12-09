@@ -2,6 +2,10 @@ let activeCheckResolver = null;
 
 if (typeof window !== "undefined") {
   window.addEventListener("message", (event) => {
+    // Sirf apne preview iframes ke messages maano
+    const fromPreview = [...document.querySelectorAll("iframe.live-iframe")]
+      .some((f) => f.contentWindow === event.source);
+    if (!fromPreview) return;
     const data = event.data;
     if (!data || typeof data !== "object") return;
     if (data.type === "dq-check-result" && activeCheckResolver) {
@@ -15,6 +19,44 @@ if (typeof window !== "undefined") {
         consoleBox.textContent += (consoleBox.textContent === "Console ready..." ? "" : "\n") + data.text;
       }
     }
+  });
+}
+
+function runInWorker(workerSource, payload, timeoutMs = 2500) {
+  return new Promise((resolve, reject) => {
+    const blob = new Blob([workerSource], { type: "application/javascript" });
+    const url = URL.createObjectURL(blob);
+    const worker = new Worker(url);
+    let settled = false;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      worker.terminate();
+      URL.revokeObjectURL(url);
+    };
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error("Execution timed out after 2.5s (infinite loop?)"));
+    }, timeoutMs);
+
+    worker.onmessage = (e) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(e.data);
+    };
+
+    worker.onerror = (err) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error(err.message || "Worker execution error"));
+    };
+
+    worker.postMessage(payload);
   });
 }
 
@@ -80,45 +122,102 @@ export function checkLiveWeb(iframeEl, htmlCode, checkCode) {
   });
 }
 
+const JS_RUNNER_WORKER = `
+self.onmessage = async (ev) => {
+  const { userCode, tests } = ev.data;
+  const logs = [];
+  const fakeConsole = {
+    log: (...args) => logs.push(args.map((a) => {
+      try { return typeof a === "object" ? JSON.stringify(a) : String(a); }
+      catch { return String(a); }
+    }).join(" "))
+  };
+  try {
+    const testBody = tests
+      .map((t) => "results.push({ label: " + JSON.stringify(t.label) + ", pass: Boolean(await (" + t.expr + ")) });")
+      .join("\\n");
+    const runner = new Function(
+      "console",
+      "return (async () => {\\n" + userCode + "\\nconst results = [];\\n" + testBody + "\\nreturn results;\\n})();"
+    );
+    const results = await runner(fakeConsole);
+    self.postMessage({ ok: results.every((r) => r.pass), results, logs });
+  } catch (err) {
+    self.postMessage({ ok: false, error: err.message, results: [], logs });
+  }
+};
+`;
+
+const BUG_HUNTER_WORKER = `
+self.onmessage = async (ev) => {
+  const { userCode, verifyCode } = ev.data;
+  try {
+    const fn = new Function(
+      "code",
+      "return (async () => {\\ntry {\\n" + userCode + "\\n} catch (e) {}\\n" + verifyCode + "\\n})();"
+    );
+    const ok = Boolean(await fn(userCode));
+    self.postMessage({ ok });
+  } catch (err) {
+    self.postMessage({ ok: false, error: err.message });
+  }
+};
+`;
+
 export async function runJsTests(userCode, tests) {
+  if (typeof Worker !== "undefined") {
+    try {
+      return await runInWorker(JS_RUNNER_WORKER, { userCode, tests });
+    } catch (err) {
+      return { ok: false, error: err.message, results: [], logs: [] };
+    }
+  }
   const logs = [];
   const fakeConsole = {
     log: (...args) => logs.push(args.map((a) => (typeof a === "object" ? JSON.stringify(a) : String(a))).join(" ")),
   };
-
   try {
     const testBody = tests
-      .map((t, idx) => `results.push({ label: ${JSON.stringify(t.label)}, pass: Boolean(await (${t.expr})) });`)
+      .map((t) => `results.push({ label: ${JSON.stringify(t.label)}, pass: Boolean(await (${t.expr})) });`)
       .join("\n");
-
     const runner = new Function(
       "console",
-      `return (async () => {
-        ${userCode}
-        const results = [];
-        ${testBody}
-        return results;
-      })();`
+      `return (async () => {\n${userCode}\nconst results = [];\n${testBody}\nreturn results;\n})();`
     );
-
     const results = await runner(fakeConsole);
-    const allPassed = results.every((r) => r.pass);
-    return { ok: allPassed, results, logs };
+    return { ok: results.every((r) => r.pass), results, logs };
   } catch (err) {
     return { ok: false, error: err.message, results: [], logs };
   }
 }
 
 export async function runBugHunter(userCode, verifyCode) {
+  const isMarkupOnlyCheck = verifyCode.includes("DOMParser") || verifyCode.includes("code.includes");
+  if (isMarkupOnlyCheck) {
+    try {
+      const fn = new Function("code", `return (async () => {\n${verifyCode}\n})();`);
+      const ok = Boolean(await fn(userCode));
+      return { ok, msg: ok ? "Bug squashed! All checks passed!" : "Not quite yet — the bug is still hiding!" };
+    } catch (err) {
+      return { ok: false, msg: "Syntax/Runtime error: " + err.message };
+    }
+  }
+
+  if (typeof Worker !== "undefined") {
+    try {
+      const res = await runInWorker(BUG_HUNTER_WORKER, { userCode, verifyCode });
+      if (res.error) return { ok: false, msg: "Syntax/Runtime error: " + res.error };
+      const ok = Boolean(res.ok);
+      return { ok, msg: ok ? "Bug squashed! All checks passed!" : "Not quite yet — the bug is still hiding!" };
+    } catch (err) {
+      return { ok: false, msg: err.message };
+    }
+  }
+
   try {
     const fn = new Function(
       "code",
-      `return (async () => {
-        try {
-          ${userCode.trim().startsWith("<") ? "" : userCode}
-        } catch (e) {}
-        ${verifyCode}
-      })();`
+      `return (async () => {\ntry {\n${userCode}\n} catch (e) {}\n${verifyCode}\n})();`
     );
     const ok = Boolean(await fn(userCode));
     return { ok, msg: ok ? "Bug squashed! All checks passed!" : "Not quite yet — the bug is still hiding!" };
