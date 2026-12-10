@@ -4,7 +4,10 @@ const DEFAULT_STATE = {
   xp: 0,
   coins: 60,
   potions: 3,
-  streak: 1,
+  streak: 0,
+  bestStreak: 0,
+  lastPlayDate: null,
+  todayCount: 0,
   avatar: "wizard",
   theme: "arcade",
   ownedThemes: ["arcade"],
@@ -59,4 +62,40 @@ export function getNextPlayableDay(completedDays) {
     if (!done.has(d)) return d;
   }
   return 150;
+}
+
+// ---- Daily streak (local date, YYYY-MM-DD) ----
+export function dateKey(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function daysBetween(a, b) {
+  const [ay, am, ad] = a.split("-").map(Number);
+  const [by, bm, bd] = b.split("-").map(Number);
+  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000);
+}
+
+// Streak jo abhi screen par dikhna chahiye: aaj ya kal khela ho to bacha hai, warna 0.
+export function activeStreak(state, now = new Date()) {
+  if (!state.lastPlayDate || !state.streak) return 0;
+  const gap = daysBetween(state.lastPlayDate, dateKey(now));
+  return gap <= 1 && gap >= 0 ? state.streak : 0;
+}
+
+// Jab koi din poora ho: streak aage badhao (din me ek hi baar).
+export function recordPlay(state, now = new Date()) {
+  const today = dateKey(now);
+  if (state.lastPlayDate === today) {
+    state.todayCount = (state.todayCount || 0) + 1;
+    return state;
+  }
+  state.todayCount = 1;
+  const gap = state.lastPlayDate ? daysBetween(state.lastPlayDate, today) : null;
+  state.streak = gap === 1 ? (state.streak || 0) + 1 : 1;
+  state.bestStreak = Math.max(state.bestStreak || 0, state.streak);
+  state.lastPlayDate = today;
+  return state;
 }

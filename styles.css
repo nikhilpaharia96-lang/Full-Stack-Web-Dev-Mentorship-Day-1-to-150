@@ -800,3 +800,44 @@ body[data-theme="sunny"] .battle-feedback.err { color: #991b1b; }
   .cert-frame, .cert-frame * { visibility: visible; }
   .cert-frame { position: fixed; inset: 1rem; color: #111; background: #fff; }
 }
+
+/* ---- Phone (<= 640px): ek haath se chalane layout ---- */
+@media (max-width: 640px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); overflow-x: hidden; }
+
+  /* Upar ka header: ek patli patti, saare stats ek line me side-scroll */
+  .hud { position: static; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0.55rem 0.8rem; padding-top: calc(0.55rem + env(safe-area-inset-top, 0px)); gap: 0.5rem; }
+  .brand-text small { display: none; }
+  .brand-logo { font-size: 1.5rem; }
+  .hud-stats { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .hud-stats::-webkit-scrollbar { display: none; }
+  .hud-stats > * { flex: none; }
+  .icon-toggle span { display: none; }
+  .icon-toggle { min-width: 44px; min-height: 44px; justify-content: center; }
+
+  /* Neeche ka tab bar: World Map / Lab / Hero ek ungli se */
+  .hud-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    border-radius: 0; border: 0; border-top: 1px solid var(--card-border);
+    padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-soft); justify-content: space-around; gap: 0.25rem;
+  }
+  .nav-pill { flex: 1; min-height: 48px; font-size: 0.82rem; padding: 0.3rem 0.2rem; }
+
+  main { padding-left: 0.75rem; padding-right: 0.75rem; }
+  h1 { font-size: 1.55rem; line-height: 1.2; }
+
+  /* Lesson cards: 2 kaafi hain, 1 se zyada nahi bikhrenge */
+  .days-grid, .badges-grid, .shop-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+
+  /* Code likhna: iPhone zoom na kare (16px), bada tap area */
+  textarea, input, select { font-size: 16px; }
+  textarea { min-height: 180px; }
+  button, .btn, .editor-tab { min-height: 44px; }
+  iframe { max-width: 100%; }
+  pre, code { overflow-x: auto; max-width: 100%; }
+  .modal, .modal-card { max-width: calc(100vw - 1.5rem); max-height: 88vh; overflow-y: auto; }
+}
+
+.analogy-card { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }

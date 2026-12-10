@@ -7,8 +7,9 @@ import {
   getLessonByDay,
   getWorldById,
 } from "./data/curriculum.js";
+import { ANALOGIES } from "./data/analogies.js";
 import { SFX } from "./engine/sound.js";
-import { loadState, saveState, getLevelInfo, getNextPlayableDay } from "./engine/storage.js";
+import { loadState, saveState, getLevelInfo, getNextPlayableDay, recordPlay, activeStreak } from "./engine/storage.js";
 import { renderLiveIframe, checkLiveWeb, runJsTests, runBugHunter, launchConfetti } from "./engine/sandbox.js";
 
 const UI_TEXT = {
@@ -20,6 +21,7 @@ const UI_TEXT = {
     eyebrow: "150-DAY FULL-STACK ADVENTURE",
     mapHeading: "Khelo, Code Karo, Full-Stack Hero Bano!",
     bannerDesc: "HTML se lekar React, Node.js, Databases, Docker, SaaS aur Freelancing tak — har roz ek game mission jeeto aur Full-Stack Developer bano!",
+    analogyLabel: "🔗 Aise Samjho",
     storyLabel: "📖 Kahani aur Real-Life Example",
     learnLabel: "🎯 Aaj Kya Seekhenge",
     whyLabel: "💡 Kyu Important Hai",
@@ -37,6 +39,7 @@ const UI_TEXT = {
     eyebrow: "150-DAY FULL-STACK ADVENTURE",
     mapHeading: "Play. Code. Become a Full-Stack Hero!",
     bannerDesc: "From HTML & CSS to React, Node.js, Databases, Docker, SaaS & Freelancing — beat one interactive quest each day to master full-stack dev!",
+    analogyLabel: "🔗 Think of it like this",
     storyLabel: "📖 Story & Real-Life Example",
     learnLabel: "🎯 Today's Goal",
     whyLabel: "💡 Why It Matters",
@@ -83,6 +86,7 @@ function applyThemeAndPrefs() {
   $("#banner-eyebrow").textContent = copy.eyebrow;
   $("#map-heading").textContent = copy.mapHeading;
   $("#banner-desc").textContent = copy.bannerDesc;
+  $("#label-analogy").textContent = copy.analogyLabel;
   $("#label-story").textContent = copy.storyLabel;
   $("#label-learn").textContent = copy.learnLabel;
   $("#label-why").textContent = copy.whyLabel;
@@ -108,7 +112,9 @@ function renderHud() {
   const circ = 2 * Math.PI * 52;
   $("#overall-ring").style.strokeDashoffset = circ * (1 - pct / 100);
   $("#hero-rank").textContent = rank;
-  $("#hero-streak").textContent = `${state.streak} 🔥`;
+  const streakNow = activeStreak(state);
+  $("#hero-streak").textContent = `${streakNow} 🔥`;
+  $("#hud-streak").textContent = streakNow;
   $("#hero-potions").textContent = `${state.potions} 🧪`;
   $("#next-day-num").textContent = getNextPlayableDay(state.completedDays);
 }
@@ -232,6 +238,7 @@ function openLesson(day) {
   $("#quest-title").textContent = `Day ${activeLesson.day}: ${t(activeLesson.title)}`;
   $("#quest-xp").textContent = activeLesson.xp;
   $("#quest-coins").textContent = activeLesson.coins;
+  $("#quest-analogy").textContent = t(ANALOGIES[activeLesson.day]);
   $("#quest-story").textContent = t(activeLesson.story);
   $("#quest-learn").textContent = t(activeLesson.learn);
   $("#quest-why").textContent = t(activeLesson.why);
@@ -407,6 +414,7 @@ function completeActiveLesson() {
 
   state.xp += earnedXp;
   state.coins += earnedCoins;
+  recordPlay(state);
   if (!alreadyDone) {
     state.completedDays.push(activeLesson.day);
     state.completedDays.sort((a, b) => a - b);
@@ -420,7 +428,7 @@ function completeActiveLesson() {
   $("#victory-msg").textContent =
     activeLesson.day === 150
       ? "Incredible! You completed Day 150! Check Hero & Shop for your Graduation Certificate!"
-      : `You defeated ${activeLesson.monster.name}! Progress: ${state.completedDays.length}/150 days.`;
+      : `You defeated ${activeLesson.monster.name}! Progress: ${state.completedDays.length}/150 days. Aaj ke missions: ${state.todayCount} | Streak: ${state.streak} 🔥 (din mein ek hi baar judti hai, jitna chahe khelo)`;
 
   const nextBtn = $("#btn-modal-next");
   nextBtn.textContent = activeLesson.day >= 150 ? "🏅 View Certificate" : `Day ${activeLesson.day + 1} 🚀`;
