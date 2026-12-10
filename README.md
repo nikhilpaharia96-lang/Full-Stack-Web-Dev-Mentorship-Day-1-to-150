@@ -52,3 +52,10 @@ tests/                   node:test tests
 ## Naya lesson jodna
 
 `src/data/lessons-*.js` mein naya object jodo (`day`, `world`, `title`, `story`, `learn`, `why`, `mistake`, `gameType`, `challenge`) aur `npm test` chalao.
+
+## Deploy (Cloudflare Workers Builds)
+
+`main` par push karte hi Cloudflare apne aap deploy karta hai.
+
+- Build command: `mkdir -p dist && cp -r index.html styles.css src dist/`
+- Deploy command: `npx wrangler deploy --assets ./dist --name devquest-150 --compatibility-date 2026-12-01`
