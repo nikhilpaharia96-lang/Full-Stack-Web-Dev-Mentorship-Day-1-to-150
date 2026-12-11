@@ -1,7 +1,5 @@
 import {
   WORLDS,
-  HERO_AVATARS,
-  SHOP_ITEMS,
   LAB_TEMPLATES,
   LESSONS,
   getLessonByDay,
@@ -14,13 +12,13 @@ import { renderLiveIframe, checkLiveWeb, runJsTests, runBugHunter, launchConfett
 
 const UI_TEXT = {
   hi: {
-    subtitle: "150-Din ka Full-Stack Game Safar",
-    navMap: "World Map",
-    navLab: "Free Play Lab",
-    navHero: "Hero & Shop",
-    eyebrow: "150-DAY FULL-STACK ADVENTURE",
-    mapHeading: "Khelo, Code Karo, Full-Stack Hero Bano!",
-    bannerDesc: "HTML se lekar React, Node.js, Databases, Docker, SaaS aur Freelancing tak — har roz ek game mission jeeto aur Full-Stack Developer bano!",
+    subtitle: "150-Din ka Full-Stack Course",
+    navMap: "Course",
+    navLab: "Practice Lab",
+    navHero: "Progress",
+    eyebrow: "150-DAY FULL-STACK COURSE",
+    mapHeading: "Zero se Full-Stack Developer Bano",
+    bannerDesc: "HTML se React, Node.js, Databases, Docker, SaaS aur Freelancing tak — har roz ek lesson, simple examples ke saath.",
     analogyLabel: "🔗 Aise Samjho",
     storyLabel: "📖 Kahani aur Real-Life Example",
     learnLabel: "🎯 Aaj Kya Seekhenge",
@@ -29,16 +27,15 @@ const UI_TEXT = {
     complete: "Poora",
     rankLabel: "Rank:",
     streakLabel: "Streak:",
-    potionsLabel: "Hint Potions:",
   },
   en: {
-    subtitle: "Full-Stack Hero Journey",
-    navMap: "World Map",
-    navLab: "Free Play Lab",
-    navHero: "Hero & Shop",
-    eyebrow: "150-DAY FULL-STACK ADVENTURE",
-    mapHeading: "Play. Code. Become a Full-Stack Hero!",
-    bannerDesc: "From HTML & CSS to React, Node.js, Databases, Docker, SaaS & Freelancing — beat one interactive quest each day to master full-stack dev!",
+    subtitle: "150-Day Full-Stack Course",
+    navMap: "Course",
+    navLab: "Practice Lab",
+    navHero: "Progress",
+    eyebrow: "150-DAY FULL-STACK COURSE",
+    mapHeading: "Go from Zero to Full-Stack Developer",
+    bannerDesc: "From HTML to React, Node.js, databases, Docker, SaaS and freelancing — one lesson a day, taught with simple examples.",
     analogyLabel: "🔗 Think of it like this",
     storyLabel: "📖 Story & Real-Life Example",
     learnLabel: "🎯 Today's Goal",
@@ -47,7 +44,6 @@ const UI_TEXT = {
     complete: "Complete",
     rankLabel: "Rank:",
     streakLabel: "Streak:",
-    potionsLabel: "Hint Potions:",
   },
 };
 
@@ -55,7 +51,6 @@ let state = loadState();
 let activeWorldFilter = "all";
 let searchQuery = "";
 let activeLesson = null;
-let hearts = 3;
 let hintUsedForLesson = false;
 
 // Duel / Block runtime state
@@ -74,11 +69,10 @@ function t(obj) {
 }
 
 function applyThemeAndPrefs() {
-  document.body.dataset.theme = state.theme || "arcade";
-  SFX.enabled = state.sound !== false;
-  $("#btn-sound").textContent = SFX.enabled ? "🔊" : "🔇";
+  document.body.dataset.theme = "arcade";
+  SFX.enabled = false;
   $("#lang-label").textContent = state.lang === "hi" ? "Hinglish" : "English";
-  $("#unlock-label").textContent = state.unlockAll ? "Explore: ON" : "Explore: OFF";
+  $("#unlock-label").textContent = state.unlockAll ? "Sab lessons: ON" : "Sab lessons: OFF";
   $("#btn-unlock-all").classList.toggle("on", Boolean(state.unlockAll));
 
   const copy = UI_TEXT[state.lang] || UI_TEXT.hi;
@@ -99,12 +93,9 @@ function applyThemeAndPrefs() {
 
 function renderHud() {
   const { level, currentXp, xpPerLevel, rank } = getLevelInfo(state.xp);
-  const avatarObj = HERO_AVATARS.find((a) => a.id === state.avatar) || HERO_AVATARS[0];
-  $("#hud-avatar").textContent = avatarObj.emoji;
   $("#hud-level").textContent = `Lv. ${level}`;
   $("#hud-xp-text").textContent = `${currentXp} / ${xpPerLevel} XP`;
   $("#hud-xp-fill").style.width = `${Math.min(100, (currentXp / xpPerLevel) * 100)}%`;
-  $("#hud-coins").textContent = state.coins;
   $("#hud-days").textContent = `${state.completedDays.length}/150`;
 
   const pct = Math.round((state.completedDays.length / 150) * 100);
@@ -115,7 +106,6 @@ function renderHud() {
   const streakNow = activeStreak(state);
   $("#hero-streak").textContent = `${streakNow} 🔥`;
   $("#hud-streak").textContent = streakNow;
-  $("#hero-potions").textContent = `${state.potions} 🧪`;
   $("#next-day-num").textContent = getNextPlayableDay(state.completedDays);
 }
 
@@ -129,13 +119,13 @@ function switchView(viewName) {
 
 function renderFilterPills() {
   const wrap = $("#world-filter-pills");
-  wrap.innerHTML = `<button class="filter-pill ${activeWorldFilter === "all" ? "active" : ""}" data-world="all" type="button">All 8 Worlds</button>`;
+  wrap.innerHTML = `<button class="filter-pill ${activeWorldFilter === "all" ? "active" : ""}" data-world="all" type="button">All 8 Modules</button>`;
   WORLDS.forEach((w) => {
     const btn = document.createElement("button");
     btn.className = `filter-pill ${Number(activeWorldFilter) === w.id ? "active" : ""}`;
     btn.type = "button";
     btn.dataset.world = String(w.id);
-    btn.textContent = `${w.emoji} W${w.id}`;
+    btn.textContent = `${w.emoji} M${w.id}`;
     wrap.appendChild(btn);
   });
 }
@@ -176,7 +166,7 @@ function renderWorldMap() {
             <p>${t(w.desc)}</p>
           </div>
         </div>
-        <div class="world-progress-pill">${doneInWorld} / ${totalInWorld} Cleared</div>
+        <div class="world-progress-pill">${doneInWorld} / ${totalInWorld} Complete</div>
       </div>
       <div class="days-grid"></div>
     `;
@@ -190,8 +180,8 @@ function renderWorldMap() {
       node.className = `day-node ${isDone ? "completed" : ""} ${lesson.day === nextDay ? "current" : ""} ${lesson.isBoss ? "boss" : ""}`;
       node.disabled = !isUnlocked;
 
-      const statusIcon = isDone ? "✅" : isUnlocked ? (lesson.isBoss ? "👑" : "▶️") : "🔒";
-      const typeTag = lesson.isBoss ? "BOSS" : lesson.isMiniProject ? "PROJECT" : lesson.gameType.replace("-", " ");
+      const statusIcon = isDone ? "✅" : isUnlocked ? (lesson.isBoss ? "📝" : "▶️") : "🔒";
+      const typeTag = lesson.isBoss ? "MODULE TEST" : lesson.isMiniProject ? "PROJECT" : "LESSON";
       node.innerHTML = `
         <div class="day-node-top">
           <span>Day ${lesson.day}</span>
@@ -214,30 +204,19 @@ function renderWorldMap() {
   });
 }
 
-function updateMonsterHud(hpPct) {
-  $("#monster-hp-fill").style.width = `${Math.max(0, hpPct)}%`;
-  $("#monster-hp-label").textContent = `${Math.max(0, Math.round(hpPct))}% HP`;
-}
-
-function updateHeartsHud() {
-  $("#quest-hearts").textContent = "❤️".repeat(Math.max(0, hearts)) + "🖤".repeat(Math.max(0, 3 - hearts));
-}
-
 function openLesson(day) {
   activeLesson = getLessonByDay(day);
-  hearts = 3;
   hintUsedForLesson = false;
   duelIndex = 0;
   selectedOption = null;
 
   const world = getWorldById(activeLesson.world);
-  $("#quest-world-badge").textContent = `${world.emoji} World ${world.id}`;
+  $("#quest-world-badge").textContent = `${world.emoji} Module ${world.id}`;
   $("#quest-day-badge").textContent = `Day ${activeLesson.day} / 150`;
   $("#quest-mode-badge").textContent = activeLesson.gameType.toUpperCase();
   $("#quest-emoji").textContent = activeLesson.emoji;
   $("#quest-title").textContent = `Day ${activeLesson.day}: ${t(activeLesson.title)}`;
   $("#quest-xp").textContent = activeLesson.xp;
-  $("#quest-coins").textContent = activeLesson.coins;
   $("#quest-analogy").textContent = t(ANALOGIES[activeLesson.day]);
   $("#quest-story").textContent = t(activeLesson.story);
   $("#quest-learn").textContent = t(activeLesson.learn);
@@ -245,13 +224,8 @@ function openLesson(day) {
   $("#quest-mistake").textContent = t(activeLesson.mistake);
   $("#quest-hint-text").textContent = activeLesson.hint;
   $("#hint-box").classList.add("hidden");
-  $("#hint-count").textContent = state.potions;
 
-  $("#monster-sprite").textContent = activeLesson.monster.sprite;
-  $("#monster-name").textContent = activeLesson.monster.name;
   $("#battle-feedback").classList.add("hidden");
-  updateMonsterHud(100);
-  updateHeartsHud();
 
   renderChallengeBody();
   switchView("quest");
@@ -267,7 +241,7 @@ function renderChallengeBody() {
   if (activeLesson.gameType === "live-web") {
     $("#challenge-prompt").textContent = ch.prompt;
     runBtn.classList.remove("hidden");
-    submitBtn.textContent = "⚔️ Check & Battle!";
+    submitBtn.textContent = "✅ Check my answer";
     arena.innerHTML = `
       <div class="split-arena">
         <textarea id="quest-editor" class="code-area" spellcheck="false" aria-label="HTML CSS JS Code Editor"></textarea>
@@ -305,9 +279,9 @@ function renderChallengeBody() {
     renderBlockBuilder();
   } else if (activeLesson.gameType === "architect-duel") {
     const qObj = ch.questions[duelIndex];
-    $("#challenge-prompt").textContent = `Question ${duelIndex + 1} of ${ch.questions.length} — Answer to strike the monster!`;
+    $("#challenge-prompt").textContent = `Question ${duelIndex + 1} of ${ch.questions.length}`;
     runBtn.classList.add("hidden");
-    submitBtn.textContent = "⚔️ Strike Monster!";
+    submitBtn.textContent = "✅ Check my answer";
     selectedOption = null;
     arena.innerHTML = `
       <div class="duel-card">
@@ -383,37 +357,15 @@ function showBattleFeedback(ok, msg) {
   fb.textContent = msg;
 }
 
-function damageMonster() {
-  const sprite = $("#monster-sprite");
-  sprite.classList.remove("hit");
-  void sprite.offsetWidth;
-  sprite.classList.add("hit");
-}
-
 function handleFail(msg) {
-  SFX.fail();
-  hearts = Math.max(0, hearts - 1);
-  updateHeartsHud();
-  if (hearts === 0) {
-    showBattleFeedback(false, `${msg} — Out of hearts! Hearts restored to 3, check 💡 Hint or try again!`);
-    hearts = 3;
-    updateHeartsHud();
-  } else {
-    showBattleFeedback(false, msg);
-  }
+  showBattleFeedback(false, `${msg} Koi baat nahi, hint dekho aur phir se try karo.`);
 }
 
 function completeActiveLesson() {
-  SFX.win();
-  updateMonsterHud(0);
-  damageMonster();
-
   const alreadyDone = state.completedDays.includes(activeLesson.day);
   const earnedXp = alreadyDone ? Math.round(activeLesson.xp * 0.25) : activeLesson.xp;
-  const earnedCoins = alreadyDone ? 5 : activeLesson.coins;
 
   state.xp += earnedXp;
-  state.coins += earnedCoins;
   recordPlay(state);
   if (!alreadyDone) {
     state.completedDays.push(activeLesson.day);
@@ -423,15 +375,14 @@ function completeActiveLesson() {
   renderHud();
 
   $("#win-xp").textContent = earnedXp;
-  $("#win-coins").textContent = earnedCoins;
-  $("#victory-title").textContent = activeLesson.day === 150 ? "🏆 FULL-STACK GRADUATE!" : "🎉 Mission Complete!";
+  $("#victory-title").textContent = activeLesson.day === 150 ? "🏆 COURSE COMPLETE!" : "🎉 Lesson Complete!";
   $("#victory-msg").textContent =
     activeLesson.day === 150
-      ? "Incredible! You completed Day 150! Check Hero & Shop for your Graduation Certificate!"
-      : `You defeated ${activeLesson.monster.name}! Progress: ${state.completedDays.length}/150 days. Aaj ke missions: ${state.todayCount} | Streak: ${state.streak} 🔥 (din mein ek hi baar judti hai, jitna chahe khelo)`;
+      ? "Badhai ho! Aapne Day 150 poora kiya. Progress tab mein apna Certificate dekho."
+      : `Lesson poora hua. Progress: ${state.completedDays.length}/150. Aaj ke lessons: ${state.todayCount} | Streak: ${state.streak} 🔥 (streak din mein ek hi baar judti hai, jitne chahe lessons karo)`;
 
   const nextBtn = $("#btn-modal-next");
-  nextBtn.textContent = activeLesson.day >= 150 ? "🏅 View Certificate" : `Day ${activeLesson.day + 1} 🚀`;
+  nextBtn.textContent = activeLesson.day >= 150 ? "🏅 View Certificate" : `Next: Day ${activeLesson.day + 1} ➡️`;
   $("#victory-modal").classList.remove("hidden");
   launchConfetti();
 }
@@ -493,16 +444,12 @@ async function handleBattleSubmit() {
     }
     const qObj = ch.questions[duelIndex];
     if (selectedOption === qObj.answer) {
-      SFX.hit();
-      damageMonster();
       duelIndex++;
-      const remainPct = ((ch.questions.length - duelIndex) / ch.questions.length) * 100;
-      updateMonsterHud(remainPct);
       if (duelIndex >= ch.questions.length) {
-        showBattleFeedback(true, `Direct hit! ${qObj.explain}`);
+        showBattleFeedback(true, `Sahi! ${qObj.explain}`);
         completeActiveLesson();
       } else {
-        showBattleFeedback(true, `Nice strike! ${qObj.explain}`);
+        showBattleFeedback(true, `Sahi! ${qObj.explain}`);
         renderChallengeBody();
       }
     } else {
@@ -566,25 +513,8 @@ function runLabPreview() {
   );
 }
 
-// HERO & SHOP
+// PROGRESS & CERTIFICATE
 function renderHeroAndShop() {
-  const picker = $("#avatar-picker");
-  picker.innerHTML = "";
-  HERO_AVATARS.forEach((av) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `avatar-card ${state.avatar === av.id ? "active" : ""}`;
-    btn.innerHTML = `<span class="avatar-emoji">${av.emoji}</span><strong>${av.name}</strong><small class="muted">${av.role}</small>`;
-    btn.addEventListener("click", () => {
-      SFX.click();
-      state.avatar = av.id;
-      saveState(state);
-      renderHud();
-      renderHeroAndShop();
-    });
-    picker.appendChild(btn);
-  });
-
   const doneSet = new Set(state.completedDays);
   const badgesGrid = $("#badges-grid");
   badgesGrid.innerHTML = "";
@@ -594,61 +524,15 @@ function renderHeroAndShop() {
     const doneCount = worldDays.filter((l) => doneSet.has(l.day)).length;
     const item = document.createElement("div");
     item.className = `badge-item ${cleared ? "" : "locked"}`;
-    item.innerHTML = `<div style="font-size:1.7rem">${w.badge.emoji}</div><strong>${w.badge.name}</strong><div class="muted" style="font-size:0.8rem">${doneCount}/${worldDays.length} days</div>`;
+    item.innerHTML = `<div style="font-size:1.7rem">${w.badge.emoji}</div><strong>${w.badge.name}</strong><div class="muted" style="font-size:0.8rem">${doneCount}/${worldDays.length} lessons</div>`;
     badgesGrid.appendChild(item);
   });
 
-  const shopGrid = $("#shop-grid");
-  shopGrid.innerHTML = "";
-  SHOP_ITEMS.forEach((item) => {
-    const owned = item.type === "theme" && state.ownedThemes.includes(item.themeKey);
-    const equipped = item.type === "theme" && state.theme === item.themeKey;
-    const card = document.createElement("div");
-    card.className = "shop-item";
-    card.innerHTML = `
-      <div>
-        <div style="font-size:1.8rem">${item.emoji}</div>
-        <strong>${item.name}</strong>
-        <p class="muted" style="font-size:0.82rem;margin:4px 0;">${item.desc}</p>
-      </div>
-      <button class="${equipped ? "btn-secondary" : "btn-primary"}" type="button">
-        ${equipped ? "✓ Equipped" : owned ? "Equip Theme" : `Buy 🪙 ${item.price}`}
-      </button>
-    `;
-    card.querySelector("button").addEventListener("click", () => {
-      if (owned) {
-        SFX.click();
-        state.theme = item.themeKey;
-        saveState(state);
-        applyThemeAndPrefs();
-        renderHeroAndShop();
-        return;
-      }
-      if (state.coins < item.price) {
-        SFX.fail();
-        alert(`Need ${item.price} coins! Complete more missions to earn coins.`);
-        return;
-      }
-      SFX.win();
-      state.coins -= item.price;
-      if (item.type === "consumable") {
-        state.potions += 1;
-      } else if (item.type === "theme") {
-        state.ownedThemes.push(item.themeKey);
-        state.theme = item.themeKey;
-      }
-      saveState(state);
-      applyThemeAndPrefs();
-      renderHud();
-      renderHeroAndShop();
-    });
-    shopGrid.appendChild(card);
-  });
 }
 
 function openCertificate() {
   const { level, rank } = getLevelInfo(state.xp);
-  $("#cert-name-input").value = state.heroName || "Full-Stack Hero";
+  $("#cert-name-input").value = state.heroName || "Aapka Naam";
   $("#cert-days-done").textContent = state.completedDays.length;
   $("#cert-level").textContent = level;
   $("#cert-rank").textContent = rank;
@@ -687,12 +571,6 @@ function bindEvents() {
     renderWorldMap();
   });
 
-  $("#btn-sound").addEventListener("click", () => {
-    state.sound = !state.sound;
-    saveState(state);
-    applyThemeAndPrefs();
-  });
-
   $("#quest-search").addEventListener("input", (e) => {
     searchQuery = e.target.value;
     renderWorldMap();
@@ -713,7 +591,6 @@ function bindEvents() {
   $("#btn-reset-challenge").addEventListener("click", () => {
     SFX.click();
     duelIndex = 0;
-    updateMonsterHud(100);
     $("#battle-feedback").classList.add("hidden");
     renderChallengeBody();
   });
@@ -721,19 +598,7 @@ function bindEvents() {
   $("#btn-submit-quest").addEventListener("click", handleBattleSubmit);
 
   $("#btn-use-hint").addEventListener("click", () => {
-    if (!hintUsedForLesson) {
-      if (state.potions <= 0) {
-        SFX.fail();
-        showBattleFeedback(false, "No Hint Potions left! Buy more in Hero & Shop (30 coins).");
-        return;
-      }
-      state.potions -= 1;
-      hintUsedForLesson = true;
-      saveState(state);
-      renderHud();
-      $("#hint-count").textContent = state.potions;
-    }
-    SFX.click();
+    hintUsedForLesson = true;
     $("#hint-box").classList.remove("hidden");
   });
 

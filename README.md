@@ -1,4 +1,4 @@
-# DevQuest 150: Full-Stack Web Developer Adventure Game
+# DevQuest 150: Full-Stack Web Development Course
 
 Ek interactive 150-din ka RPG-style coding roadmap. Beginners khel kar HTML, CSS, JavaScript, React, Node, databases, security, deploy aur freelancing seekh sakte hain.
 
@@ -7,7 +7,7 @@ Ek interactive 150-din ka RPG-style coding roadmap. Beginners khel kar HTML, CSS
 ## Features
 
 - **8 worlds, 150 din:** HTML/CSS/JS, Git/DevTools, React/Next.js, Node/Express/databases, security/Docker/CI-CD, SaaS aur freelancing, DSA, final exam
-- **5 game modes:** Live Web Forge (iframe preview), Code Block Builder, Bug Hunter, JS Unit Test Runner, Architect Duel
+- **5 practice types:** Live Web Forge (iframe preview), Code Block Builder, Bug Hunter, JS Unit Test Runner, Architect Duel
 - **Hinglish aur English** toggle, aur Explore Mode (saare din unlock)
 - **Progress:** XP, levels, coins, hint potions, themes, certificate
 - Progress browser ke `localStorage` mein save hoti hai (koi account ya server nahi)
@@ -37,7 +37,7 @@ npm test
 ```
 index.html, styles.css   UI
 server.mjs               chhota local static server
-src/app.js               game logic aur screens
+src/app.js               course logic aur screens
 src/data/                worlds aur 150 lessons
 src/engine/              sandbox, storage, sound
 tests/                   node:test tests
